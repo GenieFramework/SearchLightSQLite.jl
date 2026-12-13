@@ -146,15 +146,15 @@ function SearchLight.query(sql::String, conn::DatabaseHandle = SearchLight.conne
                           end
 
   if length(parts) == 2
-    @info parts[1]
+    SearchLight.config.log_queries && @info parts[1]
     DBInterface.execute(conn, parts[1])
 
     parts[2] = string(SELECT_LAST_ID_QUERY_START, parts[2])
-    @info parts[2]
+    SearchLight.config.log_queries && @info parts[2]
 
     DBInterface.execute(conn, parts[2]) |> DataFrames.DataFrame
   else
-    @info parts[1]
+    SearchLight.config.log_queries && @info parts[1]
     DBInterface.execute(conn, parts[1]) |> DataFrames.DataFrame
   end
 end
