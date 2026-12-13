@@ -184,15 +184,13 @@ function SearchLight.to_store_sql(m::T; conflict_strategy = :error)::String wher
     "UPDATE $(SearchLight.table(typeof(m))) SET $(SearchLight.update_query_part(m))"
   end
 
-  id_sql = if insert_condition
-    string(
-      SELECT_LAST_ID_QUERY_START, raw" ",
-      getfield(m, Symbol(SearchLight.primary_key_name(m))).value === nothing ? -1 : getfield(m, Symbol(SearchLight.primary_key_name(m))).value, raw" ",
-      SELECT_LAST_ID_QUERY_END
-    )
-  else
-    "; SELECT $( getfield(m, Symbol(SearchLight.primary_key_name(m))).value ) AS LAST_INSERT_ID"
-  end
+  insert_condition || return sql
+
+  id_sql = string(
+    SELECT_LAST_ID_QUERY_START, raw" ",
+    getfield(m, Symbol(SearchLight.primary_key_name(m))).value === nothing ? -1 : getfield(m, Symbol(SearchLight.primary_key_name(m))).value, raw" ",
+    SELECT_LAST_ID_QUERY_END
+  )
 
   string( sql, raw" ", id_sql)
 end
